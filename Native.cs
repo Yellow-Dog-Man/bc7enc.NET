@@ -9,5 +9,6 @@ internal static partial class Native
 
 	[LibraryImport(LIBNAME, EntryPoint = "encode_pixels")]
 	public static unsafe partial ErrorCode EncodeImage(byte* pixels, byte* output,
-		uint width, uint height, EncodeFormat format, byte perceptual);
+		uint width, uint height, BC7EncParams encParams
+	);
 }

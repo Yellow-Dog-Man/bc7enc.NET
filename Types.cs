@@ -1,3 +1,5 @@
+using System.Runtime.InteropServices;
+
 namespace bc7enc.NET;
 
 // match ffi.cpp
@@ -11,7 +13,20 @@ public static class Types
 		EncoderEncodeFailed = 4,
 	}
 
-	public enum EncodeFormat : uint {
+	public enum EncodeFormat : byte {
 		Unknown, BC1, BC3 = 3, BC4, BC5, BC7 = 7
+	}
+
+	// same defaults as bc7enc itself
+	[StructLayout(LayoutKind.Sequential)]
+	public struct BC7EncParams
+	{
+		public EncodeFormat TargetFormat = EncodeFormat.BC7;
+		public byte BC13_Quality = 18;
+		[MarshalAs(UnmanagedType.U8)]
+		public bool BC7_Perceptual = false;
+		public byte BC7_Quality_Base = 6;
+
+		public BC7EncParams() {}
 	}
 }

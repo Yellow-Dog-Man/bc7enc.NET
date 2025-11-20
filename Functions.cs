@@ -33,37 +33,36 @@ public static class Functions
 	// assumes:
 	// - pixels = width * height * 4, is RGBA
 	// - dest can hold the compressed size (see CompressedByteSize())
-	private static unsafe void EncodePixels(byte* pixels, byte* dest, uint width, uint height, EncodeFormat format, bool perceptual)
+	private static unsafe void EncodePixels(byte* pixels, byte* dest, uint width, uint height, BC7EncParams encParams)
 	{
 		if (width > 16384 || height > 16384) {
 			throw new Exception($"Image size {width}x{height} exceeds maximum side length of 16384.");
 		}
 
-		byte _perceptual = (byte)(perceptual ? 1 : 0);
 		ErrorCode ec;
-		ec = Native.EncodeImage(pixels, dest, width, height, format, _perceptual);
+		ec = Native.EncodeImage(pixels, dest, width, height, encParams);
 		if (ec != ErrorCode.Ok) {
 			throw new Exception("Exception when compressing image: {ErrorCodeString(ec)}");
 		}
 	}
 
-	public static unsafe void EncodePixels(Span<byte> pixels, Span<byte> dest, uint width, uint height, EncodeFormat format, bool perceptual)
+	public static unsafe void EncodePixels(Span<byte> pixels, Span<byte> dest, uint width, uint height, BC7EncParams encParams)
 	{
-		var bytesize = CompressedByteSize(width, height, format);
+		var bytesize = CompressedByteSize(width, height, encParams.TargetFormat);
 		if (dest.Length < bytesize) {
 			throw new Exception($"Byte length of destination span ({dest.Length}) is not enough to hold decoded information size ({bytesize})!");
 		}
 
 		fixed (byte* ppixels = pixels) {
 			fixed (byte* pdest = dest) {
-				EncodePixels(ppixels, pdest, width, height, format, perceptual);
+				EncodePixels(ppixels, pdest, width, height, encParams);
 			}
 		}
 	}
 
-	public static unsafe void EncodePixels(Memory<byte> pixels, Memory<byte> dest, uint width, uint height, EncodeFormat format, bool perceptual)
+	public static unsafe void EncodePixels(Memory<byte> pixels, Memory<byte> dest, uint width, uint height, BC7EncParams encParams)
 	{
-		var bytesize = CompressedByteSize(width, height, format);
+		var bytesize = CompressedByteSize(width, height, encParams.TargetFormat);
 		if (dest.Length < bytesize) {
 			throw new Exception($"Byte length of destination span ({dest.Length}) is not enough to hold decoded information size ({bytesize})!");
 		}
@@ -71,17 +70,17 @@ public static class Functions
 		using var p1 = pixels.Pin();
 		using var p2 = dest.Pin();
 
-		EncodePixels((byte*)p1.Pointer, (byte*)p2.Pointer, width, height, format, perceptual);
+		EncodePixels((byte*)p1.Pointer, (byte*)p2.Pointer, width, height, encParams);
 	}
 
-	public static byte[] EncodePixels(byte[] pixels, uint width, uint height, EncodeFormat format, bool perceptual)
+	public static byte[] EncodePixels(byte[] pixels, uint width, uint height, BC7EncParams encParams)
 	{
-		uint size = CompressedByteSize(width, height, format);
+		uint size = CompressedByteSize(width, height, encParams.TargetFormat);
 		byte[] output = new byte[size];
 		var s1 = new Span<byte>(pixels);
 		var s2 = new Span<byte>(output);
 
-		EncodePixels(s1, s2, width, height, format, perceptual);
+		EncodePixels(s1, s2, width, height, encParams);
 
 		return output;
 	}
