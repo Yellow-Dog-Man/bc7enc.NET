@@ -11,13 +11,6 @@
 		<DisableRuntimeMarshalling>True</DisableRuntimeMarshalling>
 	</PropertyGroup>
 
-	<ItemGroup>
-		<Content Include="libbc7enc.so">
-			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-			<Pack>false</Pack>
-		</Content>
-	</ItemGroup>
-
 	<ItemGroup Condition="'$(Configuration)' == 'Debug'">
 		<PackageReference Include="NetVips" Version="3.1.0"/>
 	</ItemGroup>
