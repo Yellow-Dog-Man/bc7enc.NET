@@ -2,7 +2,22 @@
 
 	<PropertyGroup>
 		<Version>0.2.1</Version>
-		<Authors>yosh</Authors>
+		<Company>Yellow Dog Man Studios</Company>
+		<Authors>yosh, Yellow Dog Man Studios</Authors>
+		<PackageId>YellowDogMan.bc7enc.NET</PackageId>
+		<Description>.NET wrapper for the bc7enc_rdo block compression library, using P/Invoke</Description>
+		<Copyright>Copyright (c) 2025 yosh, Yellow Dog Man Studios s.r.o.</Copyright>
+		<PackageLicenseExpression>MIT AND Apache-2.0</PackageLicenseExpression>
+		<PackageIcon>icon.png</PackageIcon>
+		<RepositoryUrl>https://github.com/Yellow-Dog-Man/bc7enc.NET</RepositoryUrl>
+		<RepositoryType>git</RepositoryType>
+		<PackageProjectURL>https://yellowdogman.com/</PackageProjectURL>
+		<PackageReadmeFile>README.md</PackageReadmeFile>
+		<PackageTags>bc7enc bc7 texture compression</PackageTags>
+		<PackageReleaseNotes>Initial release</PackageReleaseNotes>
+	</PropertyGroup>
+
+	<PropertyGroup>
 		<OutputType>Library</OutputType>
 		<TargetFramework>net10.0</TargetFramework>
 		<ImplicitUsings>enable</ImplicitUsings>
@@ -11,8 +26,44 @@
 		<DisableRuntimeMarshalling>True</DisableRuntimeMarshalling>
 	</PropertyGroup>
 
-	<ItemGroup Condition="'$(Configuration)' == 'Debug'">
-		<PackageReference Include="NetVips" Version="3.1.0"/>
+	<PropertyGroup>
+		<RuntimeIdentifiers>win-x64;linux-x64;linux-arm64</RuntimeIdentifiers>
+		<!-- Both Linux libraries share a file name, so only one can be copied next to a project reference. -->
+		<LinuxNativeRid>linux-x64</LinuxNativeRid>
+		<LinuxNativeRid Condition="'$(RuntimeIdentifier)' == 'linux-arm64' Or ('$(RuntimeIdentifier)' == '' And '$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture)' == 'Arm64')">linux-arm64</LinuxNativeRid>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<Compile Remove="bc7enc.NET.Tests\**" />
+		<None Remove="bc7enc.NET.Tests\**" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<None Include="Images\icon.png" Pack="true" PackagePath="\" />
+		<None Include="README.md" Pack="true" PackagePath="\" />
+		<None Include="LICENSE" Pack="true" PackagePath="\" />
+		<None Include="THIRD-PARTY-NOTICES.txt" Pack="true" PackagePath="\" />
+	</ItemGroup>
+
+	<!-- WINDOWS -->
+	<ItemGroup>
+		<ContentWithTargetPath Include="Native\win-x64\*.dll">
+			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
+			<CopyToPublishDirectory>Always</CopyToPublishDirectory>
+			<TargetPath>%(Filename)%(Extension)</TargetPath>
+		</ContentWithTargetPath>
+		<None Include="Native\win-x64\*.dll" Pack="True" PackagePath="runtimes\win-x64\native\" />
+	</ItemGroup>
+
+	<!-- LINUX -->
+	<ItemGroup>
+		<ContentWithTargetPath Include="Native\$(LinuxNativeRid)\*.so">
+			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
+			<CopyToPublishDirectory>Always</CopyToPublishDirectory>
+			<TargetPath>%(Filename)%(Extension)</TargetPath>
+		</ContentWithTargetPath>
+		<None Include="Native\linux-x64\*.so" Pack="True" PackagePath="runtimes\linux-x64\native\" />
+		<None Include="Native\linux-arm64\*.so" Pack="True" PackagePath="runtimes\linux-arm64\native\" />
 	</ItemGroup>
 
 </Project>
