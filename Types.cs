@@ -24,8 +24,8 @@ public static class Types
 		public EncodeFormat TargetFormat = EncodeFormat.BC7;
 		// 0-18, 18 is highest quality
 		public byte BC13_Quality = 18;
-		[MarshalAs(UnmanagedType.U8)]
-		public bool BC7_Perceptual = false;
+		// 0 or 1, a byte so the layout matches the native struct
+		public byte BC7_Perceptual = 0;
 		// 0-6, 6 is highest quality
 		public byte BC7_Quality_Base = 6;
 

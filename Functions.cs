@@ -42,16 +42,30 @@ public static class Functions
 		ErrorCode ec;
 		ec = Native.EncodeImage(pixels, dest, width, height, encParams);
 		if (ec != ErrorCode.Ok) {
-			throw new Exception("Exception when compressing image: {ErrorCodeString(ec)}");
+			throw new Exception($"Exception when compressing image: {ErrorCodeString(ec)}");
+		}
+	}
+
+	private static void ValidateBuffers(int pixelsLength, int destLength, uint width, uint height, EncodeFormat format)
+	{
+		if (width == 0 || height == 0) {
+			throw new Exception($"Image size {width}x{height} must not be zero.");
+		}
+
+		var sourcesize = (ulong)width * height * 4;
+		if ((ulong)pixelsLength < sourcesize) {
+			throw new Exception($"Byte length of source span ({pixelsLength}) is smaller than the RGBA image size ({sourcesize})!");
+		}
+
+		var bytesize = CompressedByteSize(width, height, format);
+		if (destLength < bytesize) {
+			throw new Exception($"Byte length of destination span ({destLength}) is not enough to hold decoded information size ({bytesize})!");
 		}
 	}
 
 	public static unsafe void EncodePixels(Span<byte> pixels, Span<byte> dest, uint width, uint height, BC7EncParams encParams)
 	{
-		var bytesize = CompressedByteSize(width, height, encParams.TargetFormat);
-		if (dest.Length < bytesize) {
-			throw new Exception($"Byte length of destination span ({dest.Length}) is not enough to hold decoded information size ({bytesize})!");
-		}
+		ValidateBuffers(pixels.Length, dest.Length, width, height, encParams.TargetFormat);
 
 		fixed (byte* ppixels = pixels) {
 			fixed (byte* pdest = dest) {
@@ -62,10 +76,7 @@ public static class Functions
 
 	public static unsafe void EncodePixels(Memory<byte> pixels, Memory<byte> dest, uint width, uint height, BC7EncParams encParams)
 	{
-		var bytesize = CompressedByteSize(width, height, encParams.TargetFormat);
-		if (dest.Length < bytesize) {
-			throw new Exception($"Byte length of destination span ({dest.Length}) is not enough to hold decoded information size ({bytesize})!");
-		}
+		ValidateBuffers(pixels.Length, dest.Length, width, height, encParams.TargetFormat);
 
 		using var p1 = pixels.Pin();
 		using var p2 = dest.Pin();
